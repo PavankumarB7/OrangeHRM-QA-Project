@@ -40,6 +40,7 @@ build/
 
 # Test execution artifacts
 reports/
-screenshots/
+screenshots/*
+!screenshots/.gitkeep
 allure-results/
 allure-report/
