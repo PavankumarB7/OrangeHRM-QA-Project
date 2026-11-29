@@ -10,11 +10,17 @@ import java.time.Duration;
 
 public class DashboardPage {
 
-    WebDriver driver;
+    private final WebDriver driver;
 
-    // Locator
-    By dashboardHeading = By.cssSelector(
+    // Locators
+    private final By dashboardHeading = By.cssSelector(
             ".oxd-topbar-header-breadcrumb-module"
+    );
+    private final By profileDropdown = By.className(
+            "oxd-userdropdown-tab"
+    );
+    private final By logoutLink = By.xpath(
+            "//a[@class='oxd-userdropdown-link' and normalize-space()='Logout']"
     );
 
     // Constructor
@@ -22,13 +28,26 @@ public class DashboardPage {
         this.driver = driver;
     }
 
-    // Validation method
+    // Dashboard validation
     public boolean isDashboardDisplayed() {
-
         WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(10));
 
         return wait.until(
                 ExpectedConditions.visibilityOfElementLocated(dashboardHeading)
         ).isDisplayed();
     }
+
+    // Action methods
+    public void clickProfileDropdown() {
+        driver.findElement(profileDropdown).click();
+    }
+
+    public void clickLogout() {
+        WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(10));
+
+        wait.until(
+                ExpectedConditions.elementToBeClickable(logoutLink)
+        ).click();
+    }
+
 }

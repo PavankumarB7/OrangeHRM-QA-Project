@@ -1,11 +1,11 @@
-
 package com.orangehrm.pages;
 
 import org.openqa.selenium.By;
+import org.openqa.selenium.TimeoutException;
 import org.openqa.selenium.WebDriver;
+import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
-import org.openqa.selenium.WebElement;
 
 import java.time.Duration;
 
@@ -24,10 +24,8 @@ public class LoginPage {
     private final By invalidCredentialsMessage = By.xpath("//p[contains(@class,'oxd-alert-content-text')]");
 
     // Mandatory field validation messages
-    private final By usernameRequiredMessage = By.xpath(
-            "//input[@name='username']/ancestor::div[contains(@class,'oxd-input-group')]//span[contains(@class,'oxd-input-field-error-message')]");
-    private final By passwordRequiredMessage = By.xpath(
-            "//input[@name='password']/ancestor::div[contains(@class,'oxd-input-group')]//span[contains(@class,'oxd-input-field-error-message')]");
+    private final By usernameRequiredMessage = By.xpath("//input[@name='username']/ancestor::div[contains(@class,'oxd-input-group')]//span[contains(@class,'oxd-input-field-error-message')]");
+    private final By passwordRequiredMessage = By.xpath("//input[@name='password']/ancestor::div[contains(@class,'oxd-input-group')]//span[contains(@class,'oxd-input-field-error-message')]");
 
     // Constructor
     public LoginPage(WebDriver driver) {
@@ -48,9 +46,7 @@ public class LoginPage {
     }
 
 
-    // Page state and validation methods
-
-    // Invalid credentials validation
+    // Authentication error validation
     public boolean isInvalidCredentialsMessageDisplayed() {
         return waitForVisible(invalidCredentialsMessage).isDisplayed();
     }
@@ -59,9 +55,25 @@ public class LoginPage {
         return waitForVisible(invalidCredentialsMessage).getText();
     }
 
-    // Page state verification
+    // Login page state verification
     public boolean isLoginPageDisplayed() {
-        return driver.getCurrentUrl().contains("auth/login");
+        String currentUrl = driver.getCurrentUrl();
+        return currentUrl != null && currentUrl.contains("auth/login");
+    }
+
+    public boolean waitForLoginPage() {
+        WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(10));
+
+        try {
+            return wait.until(ExpectedConditions.urlContains("auth/login"));
+        } catch (TimeoutException e) {
+            return false;
+        }
+    }
+
+    // Login form verification
+    public boolean isLoginFormDisplayed() {
+        return waitForVisible(usernameField).isDisplayed();
     }
 
     // Mandatory field validation
@@ -82,13 +94,11 @@ public class LoginPage {
     }
 
 
-    // Private helper method
+    // Reusable explicit wait helper
     private WebElement waitForVisible(By locator) {
         WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(10));
 
-        return wait.until(
-                ExpectedConditions.visibilityOfElementLocated(locator)
-        );
+        return wait.until(ExpectedConditions.visibilityOfElementLocated(locator));
     }
 
 }
