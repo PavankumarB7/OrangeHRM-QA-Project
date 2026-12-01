@@ -6,6 +6,7 @@ import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
+import com.orangehrm.config.ConfigReader;
 
 import java.time.Duration;
 
@@ -45,10 +46,29 @@ public class LoginPage {
         driver.findElement(loginButton).click();
     }
 
+    // Generic login method
+    public void login(String username, String password) {
+        enterUsername(username);
+        enterPassword(password);
+        clickLogin();
+    }
+
+    // Login using Admin credentials from config.properties
+    public void loginAsAdmin() {
+        login(
+                ConfigReader.getProperty("adminUsername"),
+                ConfigReader.getProperty("adminPassword")
+        );
+    }
+
 
     // Authentication error validation
     public boolean isInvalidCredentialsMessageDisplayed() {
-        return waitForVisible(invalidCredentialsMessage).isDisplayed();
+        try {
+            return waitForVisible(invalidCredentialsMessage).isDisplayed();
+        } catch (TimeoutException e) {
+            return false;
+        }
     }
 
     public String getInvalidCredentialsMessageText() {
@@ -78,7 +98,11 @@ public class LoginPage {
 
     // Mandatory field validation
     public boolean isUsernameRequiredMessageDisplayed() {
-        return waitForVisible(usernameRequiredMessage).isDisplayed();
+        try {
+            return waitForVisible(usernameRequiredMessage).isDisplayed();
+        } catch (TimeoutException e) {
+            return false;
+        }
     }
 
     public String getUsernameRequiredMessageText() {
@@ -86,7 +110,11 @@ public class LoginPage {
     }
 
     public boolean isPasswordRequiredMessageDisplayed() {
-        return waitForVisible(passwordRequiredMessage).isDisplayed();
+        try {
+            return waitForVisible(passwordRequiredMessage).isDisplayed();
+        } catch (TimeoutException e) {
+            return false;
+        }
     }
 
     public String getPasswordRequiredMessageText() {

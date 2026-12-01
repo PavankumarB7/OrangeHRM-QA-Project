@@ -2,7 +2,6 @@ package com.orangehrm.tests.login;
 
 import com.orangehrm.base.BaseTest;
 import com.orangehrm.config.ConfigReader;
-import java.io.IOException;
 import com.orangehrm.pages.AdminPage;
 import com.orangehrm.pages.LoginPage;
 import com.orangehrm.pages.DashboardPage;
@@ -17,17 +16,15 @@ import java.time.Duration;
 
 public class LoginTests extends BaseTest {
 
-    @Test
+    @Test(description = "TC-LOGIN-002 - Verify login with valid credentials")
     public void verifyLoginWithValidCredentials() {
 
         // Create Page Objects
         LoginPage loginPage = new LoginPage(driver);
         DashboardPage dashboardPage = new DashboardPage(driver);
 
-        // Enter valid credentials
-        loginPage.enterUsername("Admin");
-        loginPage.enterPassword("admin123");
-        loginPage.clickLogin();
+        // Login with valid credentials
+        loginPage.login("Admin", "admin123");
 
         // Wait until Dashboard URL is loaded
         WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(10));
@@ -43,17 +40,15 @@ public class LoginTests extends BaseTest {
                 "Dashboard heading is not displayed");
     }
 
-    @Test(dataProvider = "invalidLoginData")
+    @Test(dataProvider = "invalidLoginData", description = "TC-LOGIN-003 - Verify login with invalid credentials")
     public void verifyLoginWithInvalidCredentials(
             String username, String password) {
 
         // Create Page Object
         LoginPage loginPage = new LoginPage(driver);
 
-        // Enter test credentials
-        loginPage.enterUsername(username);
-        loginPage.enterPassword(password);
-        loginPage.clickLogin();
+        // Login with invalid test data
+        loginPage.login(username, password);
 
         // Verify invalid credentials message is displayed
         Assert.assertTrue(loginPage.isInvalidCredentialsMessageDisplayed(),
@@ -74,12 +69,12 @@ public class LoginTests extends BaseTest {
 
         return new Object[][] {
                 {"InvalidUser123", "WrongPass@123"},
-                {"InvalidUser", "admin123"},
-                {"Admin", "WrongPassword"}
+                {"InvalidUser123", "admin123"},
+                {"Admin", "WrongPass@123"}
         };
     }
 
-    @Test
+    @Test(description = "TC-LOGIN-004 - Verify login with both username and password fields empty")
     public void verifyLoginWithEmptyFields() {
 
         LoginPage loginPage = new LoginPage(driver);
@@ -106,16 +101,14 @@ public class LoginTests extends BaseTest {
                 "User did not remain on the Login page");
     }
 
-    @Test
+    @Test(description = "TC-LOGIN-014 - Verify successful logout")
     public void verifySuccessfulLogout() {
 
         LoginPage loginPage = new LoginPage(driver);
         DashboardPage dashboardPage = new DashboardPage(driver);
 
-        // Login with valid credentials
-        loginPage.enterUsername("Admin");
-        loginPage.enterPassword("admin123");
-        loginPage.clickLogin();
+        // Login as Admin
+        loginPage.loginAsAdmin();
 
         // Verify Dashboard is displayed
         Assert.assertTrue(dashboardPage.isDashboardDisplayed(),
@@ -131,13 +124,13 @@ public class LoginTests extends BaseTest {
     }
 
 
-    @Test
-    public void verifyDirectUrlAccessAfterLogout() throws IOException {
+    @Test(description = "TC-LOGIN-015 - Verify protected page access after logout")
+    public void verifyDirectUrlAccessAfterLogout() {
 
         loginAndLogout();
 
         // Verify protected Admin URL access after logout
-        driver.get(ConfigReader.getProperty("adminUrl"));
+        driver.get(ConfigReader.getProperty("adminModuleUrl"));
 
         Assert.assertTrue(new LoginPage(driver).waitForLoginPage(),
                 "Direct Admin URL access after logout did not redirect to Login");
@@ -149,10 +142,8 @@ public class LoginTests extends BaseTest {
         LoginPage loginPage = new LoginPage(driver);
         DashboardPage dashboardPage = new DashboardPage(driver);
 
-        // Login
-        loginPage.enterUsername("Admin");
-        loginPage.enterPassword("admin123");
-        loginPage.clickLogin();
+        // Login as Admin
+        loginPage.loginAsAdmin();
 
         Assert.assertTrue(dashboardPage.isDashboardDisplayed(),
                 "Login failed, so logout behaviour cannot be tested");
@@ -169,13 +160,13 @@ public class LoginTests extends BaseTest {
                 "Login form did not finish loading after logout");
     }
 
-    @Test
-    public void verifyRedirectToOriginallyRequestedPageAfterLogin() throws IOException {
+    @Test(description = "TC-LOGIN-016 - Verify redirection to originally requested page after successful login")
+    public void verifyRedirectToOriginallyRequestedPageAfterLogin() {
 
         LoginPage loginPage = new LoginPage(driver);
 
         // Request protected Admin URL while logged out
-        driver.get(ConfigReader.getProperty("adminUrl"));
+        driver.get(ConfigReader.getProperty("adminModuleUrl"));
 
         // Verify Login page and form are displayed
         Assert.assertTrue(loginPage.waitForLoginPage(),
@@ -184,10 +175,8 @@ public class LoginTests extends BaseTest {
         Assert.assertTrue(loginPage.isLoginFormDisplayed(),
                 "Login form was not displayed after redirection");
 
-        // Authenticate with valid credentials
-        loginPage.enterUsername("Admin");
-        loginPage.enterPassword("admin123");
-        loginPage.clickLogin();
+        // Login as Admin
+        loginPage.loginAsAdmin();
 
         // Verify redirection to originally requested Admin page
         WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(10));

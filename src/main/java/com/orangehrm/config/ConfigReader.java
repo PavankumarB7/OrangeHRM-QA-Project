@@ -1,3 +1,4 @@
+
 package com.orangehrm.config;
 
 import java.io.FileInputStream;
@@ -6,17 +7,22 @@ import java.util.Properties;
 
 public class ConfigReader {
 
-    public static String getProperty(String key) throws IOException {
+    private static final Properties properties = new Properties();
 
-        Properties properties = new Properties();
+    static {
+        try (FileInputStream file = new FileInputStream(
+                "src/main/resources/config.properties")) {
 
-        FileInputStream file = new FileInputStream(
-                "src/main/resources/config.properties"
-        );
+            properties.load(file);
 
-        properties.load(file);
-        file.close();
+        } catch (IOException e) {
+            throw new RuntimeException(
+                    "Failed to load config.properties", e
+            );
+        }
+    }
 
+    public static String getProperty(String key) {
         return properties.getProperty(key);
     }
 }
