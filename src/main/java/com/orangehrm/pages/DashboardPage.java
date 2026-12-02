@@ -21,6 +21,9 @@ public class DashboardPage {
     private final By logoutLink = By.xpath(
             "//a[@class='oxd-userdropdown-link' and normalize-space()='Logout']"
     );
+    private final By pimMenu = By.xpath(
+            "//a[contains(@href, '/pim/viewPimModule')]"
+    );
 
     // Constructor
     public DashboardPage(WebDriver driver) {
@@ -46,6 +49,14 @@ public class DashboardPage {
 
         wait.until(
                 ExpectedConditions.elementToBeClickable(logoutLink)
+        ).click();
+    }
+
+    public void clickPIMMenu() {
+        WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(10));
+
+        wait.until(
+                ExpectedConditions.elementToBeClickable(pimMenu)
         ).click();
     }
 
