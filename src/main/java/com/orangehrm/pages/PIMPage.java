@@ -1,5 +1,6 @@
 package com.orangehrm.pages;
 
+import com.orangehrm.config.ConfigReader;
 import org.openqa.selenium.By;
 import org.openqa.selenium.TimeoutException;
 import org.openqa.selenium.WebDriver;
@@ -21,6 +22,10 @@ public class PIMPage {
             "//a[contains(@class, 'oxd-topbar-body-nav-tab-item') and normalize-space()='Add Employee']"
     );
 
+    // Configuration
+    private final String pimEmployeeListUrl =
+            ConfigReader.getProperty("pimEmployeeListUrl");
+
     // Constructor
     public PIMPage(WebDriver driver) {
         this.driver = driver;
@@ -32,7 +37,7 @@ public class PIMPage {
 
         try {
             return wait.until(
-                    ExpectedConditions.urlContains("/pim/viewEmployeeList")
+                    ExpectedConditions.urlContains(pimEmployeeListUrl)
             );
         } catch (TimeoutException e) {
             return false;
@@ -46,6 +51,10 @@ public class PIMPage {
         wait.until(
                 ExpectedConditions.elementToBeClickable(employeeListMenu)
         ).click();
+
+        wait.until(
+                ExpectedConditions.urlContains(pimEmployeeListUrl)
+        );
     }
 
     public void clickAddEmployee() {
@@ -55,5 +64,4 @@ public class PIMPage {
                 ExpectedConditions.elementToBeClickable(addEmployeeMenu)
         ).click();
     }
-
 }

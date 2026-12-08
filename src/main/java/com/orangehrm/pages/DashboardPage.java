@@ -41,8 +41,13 @@ public class DashboardPage {
 
     // Action methods
     public void clickProfileDropdown() {
-        driver.findElement(profileDropdown).click();
+        WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(10));
+
+        wait.until(
+                ExpectedConditions.elementToBeClickable(profileDropdown)
+        ).click();
     }
+
 
     public void clickLogout() {
         WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(10));

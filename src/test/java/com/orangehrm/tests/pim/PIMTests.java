@@ -1,31 +1,29 @@
 package com.orangehrm.tests.pim;
 
 import com.orangehrm.base.BaseTest;
-import com.orangehrm.pages.LoginPage;
-import com.orangehrm.pages.DashboardPage;
-import com.orangehrm.pages.PIMPage;
-import com.orangehrm.pages.AddEmployeePage;
-import com.orangehrm.pages.EmployeeProfilePage;
-
+import com.orangehrm.pages.*;
 import org.testng.Assert;
 import org.testng.annotations.BeforeMethod;
 import org.testng.annotations.Test;
 
 public class PIMTests extends BaseTest {
 
+    private LoginPage loginPage;
     private PIMPage pimPage;
     private AddEmployeePage addEmployeePage;
     private EmployeeProfilePage employeeProfilePage;
+    private EmployeeListPage employeeListPage;
+    private DashboardPage dashboardPage;
 
     @BeforeMethod
     public void setUpPIM() {
 
-        LoginPage loginPage = new LoginPage(driver);
-        DashboardPage dashboardPage = new DashboardPage(driver);
-
+        loginPage = new LoginPage(driver);
+        dashboardPage = new DashboardPage(driver);
         pimPage = new PIMPage(driver);
         addEmployeePage = new AddEmployeePage(driver);
         employeeProfilePage = new EmployeeProfilePage(driver);
+        employeeListPage = new EmployeeListPage(driver);
 
         // Login as Admin
         loginPage.loginAsAdmin();
@@ -40,40 +38,166 @@ public class PIMTests extends BaseTest {
         );
     }
 
-    @Test(description = "TC-PIM-001 - Create employee with valid details")
-    public void createEmployeeWithValidDetails() {
+    private String generateUniqueUsername() {
+        int digits = (int) (Math.random() * 3) + 4;
+        int min = (int) Math.pow(10, digits - 1);
+        int max = (int) Math.pow(10, digits) - 1;
 
-        // Navigate to Add Employee
+        int number = (int) (Math.random() * (max - min + 1)) + min;
+
+        return "essuser" + number;
+    }
+
+    // Reusable employee creation method
+    private String createEmployeeForTest(String firstName, String lastName) {
+
         pimPage.clickAddEmployee();
 
-        // Enter employee details
-        addEmployeePage.enterFirstName("Victor");
-        addEmployeePage.enterLastName("Doom");
+        addEmployeePage.enterFirstName(firstName);
+        addEmployeePage.enterLastName(lastName);
 
-        // Generate and enter a random Employee ID
+        // Random ID avoids clashes with existing employees
         String employeeId = generateEmployeeId();
         addEmployeePage.enterEmployeeId(employeeId);
 
-        // Save employee
         addEmployeePage.clickSave();
 
-        // Verify success toast
         Assert.assertTrue(
                 employeeProfilePage.isSuccessToastDisplayed(),
-                "Success message was not displayed after saving employee"
+                "Employee creation success toast was not displayed"
         );
+        return employeeId;
+    }
 
-        // Verify employee profile page
+    @Test(description = "TC-PIM-001 - Create employee with valid details")
+    public void createEmployeeWithValidDetails() {
+
+        String employeeId = createEmployeeForTest("Victor", "Doom");
+
         Assert.assertTrue(
                 employeeProfilePage.isEmployeeProfilePageDisplayed(),
                 "Employee profile page was not displayed after saving"
         );
 
-        // Verify Employee ID
         Assert.assertEquals(
                 employeeProfilePage.getEmployeeId(),
                 employeeId,
                 "Employee ID did not match the generated ID"
+        );
+    }
+
+    @Test(description = "TC-PIM-008 - Create employee with login details and verify ESS login")
+    public void createEmployeeWithLoginDetailsAndVerifyESSLogin() {
+
+        String username = generateUniqueUsername();
+        String password = "Test@12345";
+
+        pimPage.clickAddEmployee();
+
+        addEmployeePage.enterFirstName("David");
+        addEmployeePage.enterLastName("Miller");
+
+        addEmployeePage.enterEmployeeId(generateEmployeeId());
+
+        addEmployeePage.enableCreateLoginDetails();
+
+        addEmployeePage.enterLoginDetails(username, password);
+
+        Assert.assertTrue(
+                addEmployeePage.isEnabledStatusSelected(),
+                "Enabled status should be selected"
+        );
+
+        addEmployeePage.clickSave();
+
+        Assert.assertTrue(
+                employeeProfilePage.isSuccessToastDisplayed(),
+                "Success message was not displayed after saving employee"
+        );
+
+        Assert.assertTrue(
+                employeeProfilePage.isEmployeeProfilePageDisplayed(),
+                "Employee profile page was not displayed after saving"
+        );
+
+        // Switch from Admin to the new ESS user
+        dashboardPage.clickProfileDropdown();
+        dashboardPage.clickLogout();
+
+        loginPage.waitForLoginPage();
+        loginPage.login(username, password);
+
+        Assert.assertTrue(
+                dashboardPage.isDashboardDisplayed(),
+                "ESS user was not redirected to the Dashboard after login"
+        );
+    }
+
+    @Test(description = "TC-PIM-014 - Verify search using Employee ID")
+    public void verifySearchUsingEmployeeId() {
+
+        String employeeId = createEmployeeForTest("Steve", "Stark");
+
+        pimPage.clickEmployeeList();
+
+        Assert.assertTrue(
+                employeeListPage.isEmployeeListPageDisplayed(),
+                "Employee List page was not displayed"
+        );
+
+        employeeListPage.searchByEmployeeId(employeeId);
+
+        Assert.assertTrue(
+                employeeListPage.isEmployeeDisplayed(employeeId),
+                "Created employee was not found using Employee ID"
+        );
+
+        Assert.assertEquals(
+                employeeListPage.getRecordsFoundText(),
+                "(1) Record Found",
+                "Search should return exactly one employee record"
+        );
+    }
+
+    @Test(description = "TC-PIM-015 - Verify Middle Name update and persistence")
+    public void verifyMiddleNameUpdateAndPersistence() {
+
+        String employeeId = createEmployeeForTest("Auto", "User");
+
+        pimPage.clickEmployeeList();
+        employeeListPage.searchByEmployeeId(employeeId);
+
+        Assert.assertTrue(
+                employeeListPage.isEmployeeDisplayed(employeeId),
+                "Created employee was not found using Employee ID"
+        );
+
+        employeeListPage.clickEditForEmployeeId(employeeId);
+
+        // Wait for profile data to load before reading employee details
+        employeeProfilePage.waitForEmployeeId(employeeId);
+
+        Assert.assertEquals(
+                employeeProfilePage.getMiddleName(),
+                "",
+                "Middle Name should be blank before editing"
+        );
+
+        employeeProfilePage.enterMiddleName("Tester");
+        employeeProfilePage.clickSavePersonalDetails();
+
+        Assert.assertTrue(
+                employeeProfilePage.isUpdatedToastDisplayed(),
+                "Successfully Updated notification was not displayed"
+        );
+
+        // Refresh the profile and verify Middle Name persistence
+        driver.navigate().refresh();
+        employeeProfilePage.waitForEmployeeId(employeeId);
+
+        Assert.assertTrue(
+                employeeProfilePage.isMiddleNameEqualTo("Tester"),
+                "Middle Name was not persisted after refresh"
         );
     }
 

@@ -13,7 +13,6 @@ public class AddEmployeePage {
 
     private final WebDriver driver;
 
-
     // Locators
     private final By firstNameField = By.cssSelector(
             "input[placeholder='First Name']"
@@ -35,6 +34,20 @@ public class AddEmployeePage {
             ".oxd-form-loader"
     );
 
+    private final By createLoginDetailsCheckbox =
+            By.xpath("//input[@type='checkbox']");
+
+    private final By createLoginDetailsToggle =
+            By.cssSelector("div.oxd-switch-wrapper span.oxd-switch-input");
+
+    private final By usernameField = By.xpath("//label[normalize-space()='Username']/ancestor::div[contains(@class, 'oxd-input-group')]//input");
+
+    private final By status = By.xpath("//label[normalize-space()='Enabled']/input");
+
+    private final By passwordField = By.xpath("//label[normalize-space()='Password']/ancestor::div[contains(@class, 'oxd-input-group')]//input");
+
+    private final By confirmPasswordField = By.xpath("//label[normalize-space()='Confirm Password']/ancestor::div[contains(@class, 'oxd-input-group')]//input");
+
 
     // Constructor
     public AddEmployeePage(WebDriver driver) {
@@ -52,6 +65,17 @@ public class AddEmployeePage {
         ).sendKeys(text);
     }
 
+    // Wait for the form loader to disappear
+    private void waitForFormLoader() {
+        WebDriverWait wait = new WebDriverWait(
+                driver, Duration.ofSeconds(10)
+        );
+
+        wait.until(
+                ExpectedConditions.invisibilityOfElementLocated(formLoader)
+        );
+    }
+
     // Employee details
     public void enterFirstName(String firstName) {
         enterText(firstNameField, firstName);
@@ -66,9 +90,7 @@ public class AddEmployeePage {
         WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(10));
 
         // Wait for the form loader to disappear
-        wait.until(
-                ExpectedConditions.invisibilityOfElementLocated(formLoader)
-        );
+        waitForFormLoader();
 
         // Wait until Employee ID field is clickable
         WebElement field = wait.until(
@@ -81,13 +103,46 @@ public class AddEmployeePage {
     }
 
     // Form actions
+
+    // Enables the Create Login Details switch if it is not already enabled
+    public void enableCreateLoginDetails() {
+        WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(10));
+
+        // Wait for the form loader to disappear
+        waitForFormLoader();
+
+        WebElement checkbox = wait.until(
+                ExpectedConditions.presenceOfElementLocated(createLoginDetailsCheckbox)
+        );
+
+        if (!checkbox.isSelected()) {
+            WebElement toggle = wait.until(
+                    ExpectedConditions.elementToBeClickable(createLoginDetailsToggle)
+            );
+
+            toggle.click();
+        }
+    }
+
+    public void enterLoginDetails(String username, String password) {
+        enterText(usernameField, username);
+        enterText(passwordField, password);
+        enterText(confirmPasswordField, password);
+    }
+
+    public boolean isEnabledStatusSelected() {
+        WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(10));
+
+        return wait.until(
+                ExpectedConditions.presenceOfElementLocated(status)
+        ).isSelected();
+    }
+
     public void clickSave() {
         WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(10));
 
         // Wait for form loader to disappear
-        wait.until(
-                ExpectedConditions.invisibilityOfElementLocated(formLoader)
-        );
+        waitForFormLoader();
 
         // Wait for Save button to become clickable
         wait.until(

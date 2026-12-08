@@ -35,7 +35,11 @@ public class LoginPage {
 
     // Actions
     public void enterUsername(String username) {
-        driver.findElement(usernameField).sendKeys(username);
+        WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(10));
+
+        wait.until(
+                ExpectedConditions.visibilityOfElementLocated(usernameField)
+        ).sendKeys(username);
     }
 
     public void enterPassword(String password) {
