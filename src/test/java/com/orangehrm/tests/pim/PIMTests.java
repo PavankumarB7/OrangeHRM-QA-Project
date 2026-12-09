@@ -201,6 +201,34 @@ public class PIMTests extends BaseTest {
         );
     }
 
+    @Test(description = "TC-PIM-017 - Verify successful employee deletion")
+    public void verifySuccessfulEmployeeDeletion() {
+
+        String employeeId = createEmployeeForTest("Delete", "Target001");
+
+        pimPage.clickEmployeeList();
+        employeeListPage.searchByEmployeeId(employeeId);
+
+        Assert.assertTrue(
+                employeeListPage.isEmployeeDisplayed(employeeId),
+                "Created employee was not found using Employee ID"
+        );
+
+        employeeListPage.clickDeleteForEmployeeId(employeeId);
+
+        employeeListPage.confirmDelete();
+
+        Assert.assertTrue(
+                employeeListPage.isSuccessfullyDeletedToastDisplayed(),
+                "Successfully Deleted toast was not displayed"
+        );
+
+        Assert.assertTrue(
+                employeeListPage.isNoRecordsFoundDisplayed(),
+                "No Records Found message was not displayed after deletion"
+        );
+    }
+
     // Generates an Employee ID with EMP prefix and 5–7 random digits
     private String generateEmployeeId() {
 

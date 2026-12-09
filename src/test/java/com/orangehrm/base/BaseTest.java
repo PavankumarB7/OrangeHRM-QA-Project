@@ -14,7 +14,6 @@ import org.testng.annotations.BeforeMethod;
 import org.testng.annotations.AfterMethod;
 
 import java.io.File;
-import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
@@ -26,7 +25,7 @@ public class BaseTest {
     protected WebDriver driver;
 
     @BeforeMethod
-    public void setUp() throws IOException {
+    public void setUp() {
 
         String browser = ConfigReader.getProperty("browser");
         String url = ConfigReader.getProperty("baseUrl");
@@ -38,17 +37,25 @@ public class BaseTest {
         driver.manage().window().maximize();
         driver.get(url);
 
-        // Wait for the Username field
-        WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(10));
-
         try {
-            wait.until(ExpectedConditions.visibilityOfElementLocated(
-                    By.name("username")
-            ));
-        } catch (TimeoutException e) {
-            captureScreenshot();
-            throw e;
+            waitForLoginForm();
+        } catch (TimeoutException firstAttempt) {
+            // Demo site occasionally serves a blank page; reload once before failing
+            driver.get(url);
+
+            try {
+                waitForLoginForm();
+            } catch (TimeoutException secondAttempt) {
+                captureScreenshot();
+                throw secondAttempt;
+            }
         }
+    }
+
+    private void waitForLoginForm() {
+        new WebDriverWait(driver, Duration.ofSeconds(10)).until(
+                ExpectedConditions.visibilityOfElementLocated(By.name("username"))
+        );
     }
 
     @AfterMethod(alwaysRun = true)
@@ -59,9 +66,7 @@ public class BaseTest {
         }
     }
 
-
     // Captures screenshot when setup fails
-
     private void captureScreenshot() {
 
         try {
@@ -99,9 +104,11 @@ public class BaseTest {
                     "screenshots", "setup-failure-" + timestamp + ".html"
             );
 
-            Files.write(
+            String pageSource = driver.getPageSource();
+
+            Files.writeString(
                     pageSourcePath,
-                    driver.getPageSource().getBytes()
+                    pageSource != null ? pageSource : ""
             );
 
             System.out.println("Page source saved: " + pageSourcePath);
