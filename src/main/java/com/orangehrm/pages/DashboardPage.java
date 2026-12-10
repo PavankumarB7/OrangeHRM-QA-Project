@@ -15,14 +15,21 @@ public class DashboardPage {
     private final By dashboardHeading = By.cssSelector(
             ".oxd-topbar-header-breadcrumb-module"
     );
+
     private final By profileDropdown = By.className(
             "oxd-userdropdown-tab"
     );
+
     private final By logoutLink = By.xpath(
             "//a[@class='oxd-userdropdown-link' and normalize-space()='Logout']"
     );
+
     private final By pimMenu = By.xpath(
             "//a[contains(@href, '/pim/viewPimModule')]"
+    );
+
+    private final By adminMenu = By.xpath(
+            "//a[contains(@href, '/admin/viewAdminModule')]"
     );
 
     // Constructor
@@ -63,6 +70,19 @@ public class DashboardPage {
         wait.until(
                 ExpectedConditions.elementToBeClickable(pimMenu)
         ).click();
+    }
+
+    public void clickAdminMenu() {
+        WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(10));
+
+        wait.until(
+                ExpectedConditions.elementToBeClickable(adminMenu)
+        ).click();
+    }
+
+    // findElements returns an empty list instead of throwing, so a missing menu returns false immediately
+    public boolean isAdminMenuDisplayed() {
+        return !driver.findElements(adminMenu).isEmpty();
     }
 
 }

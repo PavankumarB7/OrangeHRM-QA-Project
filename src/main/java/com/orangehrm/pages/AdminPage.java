@@ -10,20 +10,68 @@ import java.time.Duration;
 public class AdminPage {
 
     private final WebDriver driver;
+    private final WebDriverWait wait;
 
     // Locators
     private final By systemUsersHeading = By.xpath("//h5[normalize-space()='System Users']");
 
+    // Add button locator
+    private final By addButton = By.xpath("//div[contains(@class,'orangehrm-header')]//button[normalize-space()='Add']");
+
+    // Search filter
+    private final By usernameSearchField = By.xpath(
+            "//label[normalize-space()='Username']/ancestor::div[contains(@class,'oxd-input-group')]//input"
+    );
+
+    private final By searchButton = By.xpath(
+            "//button[@type='submit' and normalize-space()='Search']"
+    );
+
     // Constructor
     public AdminPage(WebDriver driver) {
         this.driver = driver;
+        this.wait = new WebDriverWait(driver, Duration.ofSeconds(10));
     }
 
     // Page validation
     public boolean isSystemUsersPageDisplayed() {
-        WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(10));
         return wait.until(
                 ExpectedConditions.visibilityOfElementLocated(systemUsersHeading)
         ).isDisplayed();
+    }
+
+    public void clickAddButton() {
+        wait.until(ExpectedConditions.elementToBeClickable(addButton)).click();
+    }
+
+    public void searchByUsername(String username) {
+        wait.until(
+                ExpectedConditions.visibilityOfElementLocated(usernameSearchField)
+        ).sendKeys(username);
+
+        wait.until(
+                ExpectedConditions.elementToBeClickable(searchButton)
+        ).click();
+    }
+
+    // Columns in each row: checkbox, Username, User Role, Employee Name, Status, Actions
+    public String getUserRole(String username) {
+        By roleCell = By.xpath(
+                "//div[@role='row'][div[@role='cell'][2][normalize-space()='" + username + "']]/div[@role='cell'][3]"
+        );
+
+        return wait.until(
+                ExpectedConditions.visibilityOfElementLocated(roleCell)
+        ).getText();
+    }
+
+    public String getUserStatus(String username) {
+        By statusCell = By.xpath(
+                "//div[@role='row'][div[@role='cell'][2][normalize-space()='" + username + "']]/div[@role='cell'][5]"
+        );
+
+        return wait.until(
+                ExpectedConditions.visibilityOfElementLocated(statusCell)
+        ).getText();
     }
 }
