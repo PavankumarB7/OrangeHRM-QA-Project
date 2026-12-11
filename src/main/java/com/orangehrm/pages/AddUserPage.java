@@ -29,6 +29,8 @@ public class AddUserPage {
             "//label[normalize-space()='Username']/ancestor::div[contains(@class,'oxd-input-group')]//input"
     );
 
+    private final By usernameErrorMessage = By.xpath("//label[normalize-space()='Username']/ancestor::div[contains(@class,'oxd-input-group')]//span[contains(@class,'oxd-input-field-error-message')]");
+
     private final By passwordField = By.xpath(
             "//label[normalize-space()='Password']/ancestor::div[contains(@class,'oxd-input-group')]//input"
     );
@@ -44,6 +46,10 @@ public class AddUserPage {
     private final By successToast = By.xpath(
             "//p[normalize-space()='Successfully Saved']"
     );
+
+    private final By updateSuccessToast = By.xpath("//p[normalize-space()='Successfully Updated']");
+
+    private final By formLoader = By.xpath("//div[contains(@class,'oxd-form-loader')]");
 
     // Constructor
     public AddUserPage(WebDriver driver) {
@@ -81,6 +87,12 @@ public class AddUserPage {
         enterText(usernameField, username);
     }
 
+    // "Already exists" shows only after a server check
+    public String getUsernameErrorMessage(String expectedMessage) {
+        wait.until(ExpectedConditions.textToBe(usernameErrorMessage, expectedMessage));
+        return driver.findElement(usernameErrorMessage).getText();
+    }
+
     public void enterLoginDetails(String username, String password) {
         enterUsername(username);
         enterText(passwordField, password);
@@ -101,6 +113,12 @@ public class AddUserPage {
         ).isDisplayed();
     }
 
+    public boolean isUpdateSuccessToastDisplayed() {
+        return wait.until(
+                ExpectedConditions.visibilityOfElementLocated(updateSuccessToast)
+        ).isDisplayed();
+    }
+
     // Common helpers
     private void enterText(By locator, String text) {
         wait.until(
@@ -110,6 +128,11 @@ public class AddUserPage {
 
     // OrangeHRM dropdowns are custom divs, not <select>, so Selenium's Select class won't work
     private void selectDropdownOption(By dropdown, String optionText) {
+        // The Edit form shows a loader while it fills in the user's current data
+        wait.until(
+                ExpectedConditions.invisibilityOfElementLocated(formLoader)
+        );
+
         wait.until(
                 ExpectedConditions.elementToBeClickable(dropdown)
         ).click();

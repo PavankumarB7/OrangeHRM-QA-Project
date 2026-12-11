@@ -27,6 +27,9 @@ public class AdminPage {
             "//button[@type='submit' and normalize-space()='Search']"
     );
 
+    private final By confirmDeleteButton = By.xpath("//button[normalize-space()='Yes, Delete']");
+    private final By deleteSuccessToast = By.xpath("//p[normalize-space()='Successfully Deleted']");
+
     // Constructor
     public AdminPage(WebDriver driver) {
         this.driver = driver;
@@ -73,5 +76,29 @@ public class AdminPage {
         return wait.until(
                 ExpectedConditions.visibilityOfElementLocated(statusCell)
         ).getText();
+    }
+
+    public void clickEditUser(String username) {
+        By editButton = By.xpath("//div[@role='row'][div[@role='cell'][2][normalize-space()='" + username + "']]//button[.//i[contains(@class,'bi-pencil-fill')]]");
+        wait.until(ExpectedConditions.elementToBeClickable(editButton)).click();
+    }
+
+    public void clickDeleteUser(String username) {
+        By deleteButton = By.xpath("//div[@role='row'][div[@role='cell'][2][normalize-space()='" + username + "']]//button[.//i[contains(@class,'bi-trash')]]");
+        wait.until(ExpectedConditions.elementToBeClickable(deleteButton)).click();
+    }
+
+    public void confirmDelete() {
+        wait.until(ExpectedConditions.elementToBeClickable(confirmDeleteButton)).click();
+    }
+
+    public boolean isDeleteSuccessToastDisplayed() {
+        return wait.until(ExpectedConditions.visibilityOfElementLocated(deleteSuccessToast)).isDisplayed();
+    }
+
+    // After delete the table refreshes, so wait until the user's row disappears
+    public boolean isUserRemovedFromTable(String username) {
+        By userRow = By.xpath("//div[@role='row'][div[@role='cell'][2][normalize-space()='" + username + "']]");
+        return wait.until(ExpectedConditions.invisibilityOfElementLocated(userRow));
     }
 }
