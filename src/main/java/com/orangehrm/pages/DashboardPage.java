@@ -10,6 +10,7 @@ import java.time.Duration;
 public class DashboardPage {
 
     private final WebDriver driver;
+    private final WebDriverWait wait;
 
     // Locators
     private final By dashboardHeading = By.cssSelector(
@@ -35,12 +36,11 @@ public class DashboardPage {
     // Constructor
     public DashboardPage(WebDriver driver) {
         this.driver = driver;
+        this.wait = new WebDriverWait(driver, Duration.ofSeconds(10));
     }
 
     // Dashboard validation
     public boolean isDashboardDisplayed() {
-        WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(10));
-
         return wait.until(
                 ExpectedConditions.visibilityOfElementLocated(dashboardHeading)
         ).isDisplayed();
@@ -48,8 +48,6 @@ public class DashboardPage {
 
     // Action methods
     public void clickProfileDropdown() {
-        WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(10));
-
         wait.until(
                 ExpectedConditions.elementToBeClickable(profileDropdown)
         ).click();
@@ -57,24 +55,18 @@ public class DashboardPage {
 
 
     public void clickLogout() {
-        WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(10));
-
         wait.until(
                 ExpectedConditions.elementToBeClickable(logoutLink)
         ).click();
     }
 
     public void clickPIMMenu() {
-        WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(10));
-
         wait.until(
                 ExpectedConditions.elementToBeClickable(pimMenu)
         ).click();
     }
 
     public void clickAdminMenu() {
-        WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(10));
-
         wait.until(
                 ExpectedConditions.elementToBeClickable(adminMenu)
         ).click();

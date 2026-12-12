@@ -12,7 +12,7 @@ import org.openqa.selenium.support.ui.WebDriverWait;
 
 public class EmployeeListPage {
 
-    private final WebDriver driver;
+    private final WebDriverWait wait;
 
     // Locators
 
@@ -74,13 +74,11 @@ public class EmployeeListPage {
 
     // Constructor
     public EmployeeListPage(WebDriver driver) {
-        this.driver = driver;
+        this.wait = new WebDriverWait(driver, Duration.ofSeconds(10));
     }
 
     // Page verification methods
     public boolean isEmployeeListPageDisplayed() {
-        WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(10));
-
         return wait.until(
                 ExpectedConditions.urlContains(pimEmployeeListUrl)
         );
@@ -88,17 +86,12 @@ public class EmployeeListPage {
 
     // Search methods
     public void clickSearch() {
-        WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(10));
-
         wait.until(
                 ExpectedConditions.elementToBeClickable(searchButton)
         ).click();
     }
 
     public void searchByEmployeeId(String employeeId) {
-
-        WebDriverWait wait =
-                new WebDriverWait(driver, Duration.ofSeconds(10));
 
         // Initial list has loaded once the record count label is visible
         wait.until(ExpectedConditions.visibilityOfElementLocated(recordsFoundLabel));
@@ -127,8 +120,6 @@ public class EmployeeListPage {
 
     // Search result methods
     public String getRecordsFoundText() {
-        WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(10));
-
         return wait.until(
                 ExpectedConditions.visibilityOfElementLocated(
                         recordsFoundLabel
@@ -137,8 +128,6 @@ public class EmployeeListPage {
     }
 
     public boolean isEmployeeDisplayed(String employeeId) {
-        WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(10));
-
         return wait.until(
                 ExpectedConditions.visibilityOfElementLocated(
                         getEmployeeRow(employeeId)
@@ -148,8 +137,6 @@ public class EmployeeListPage {
 
     // Edit methods
     public void clickEditForEmployeeId(String employeeId) {
-        WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(10));
-
         wait.until(
                 ExpectedConditions.elementToBeClickable(
                         getEditButton(employeeId)
@@ -159,8 +146,6 @@ public class EmployeeListPage {
 
     // Delete Methods
     public void clickDeleteForEmployeeId(String employeeId) {
-        WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(10));
-
         wait.until(
                 ExpectedConditions.elementToBeClickable(
                         getDeleteButton(employeeId)
@@ -169,8 +154,6 @@ public class EmployeeListPage {
     }
 
     public void confirmDelete() {
-        WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(10));
-
         wait.until(
                 ExpectedConditions.elementToBeClickable(
                         confirmDeleteButton
@@ -179,8 +162,6 @@ public class EmployeeListPage {
     }
 
     public boolean isSuccessfullyDeletedToastDisplayed() {
-        WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(10));
-
         try {
             return wait.until(ExpectedConditions.visibilityOfElementLocated(successfullyDeletedToast)).isDisplayed();
         } catch (TimeoutException e) {
@@ -189,8 +170,6 @@ public class EmployeeListPage {
     }
 
     public boolean isNoRecordsFoundDisplayed() {
-        WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(10));
-
         try {
             return wait.until(ExpectedConditions.visibilityOfElementLocated(noRecordsFoundMessage)).isDisplayed();
         } catch (TimeoutException e) {

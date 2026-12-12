@@ -11,7 +11,7 @@ import java.time.Duration;
 
 public class AddEmployeePage {
 
-    private final WebDriver driver;
+    private final WebDriverWait wait;
 
     // Locators
     private final By firstNameField = By.cssSelector(
@@ -51,15 +51,11 @@ public class AddEmployeePage {
 
     // Constructor
     public AddEmployeePage(WebDriver driver) {
-        this.driver = driver;
+        this.wait = new WebDriverWait(driver, Duration.ofSeconds(10));
     }
 
     // Common field interaction
     private void enterText(By locator, String text) {
-        WebDriverWait wait = new WebDriverWait(
-                driver, Duration.ofSeconds(10)
-        );
-
         wait.until(
                 ExpectedConditions.visibilityOfElementLocated(locator)
         ).sendKeys(text);
@@ -67,10 +63,6 @@ public class AddEmployeePage {
 
     // Wait for the form loader to disappear
     private void waitForFormLoader() {
-        WebDriverWait wait = new WebDriverWait(
-                driver, Duration.ofSeconds(10)
-        );
-
         wait.until(
                 ExpectedConditions.invisibilityOfElementLocated(formLoader)
         );
@@ -87,8 +79,6 @@ public class AddEmployeePage {
 
     // Employee ID
     public void enterEmployeeId(String employeeId) {
-        WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(10));
-
         // Wait for the form loader to disappear
         waitForFormLoader();
 
@@ -106,8 +96,6 @@ public class AddEmployeePage {
 
     // Enables the Create Login Details switch if it is not already enabled
     public void enableCreateLoginDetails() {
-        WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(10));
-
         // Wait for the form loader to disappear
         waitForFormLoader();
 
@@ -131,16 +119,12 @@ public class AddEmployeePage {
     }
 
     public boolean isEnabledStatusSelected() {
-        WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(10));
-
         return wait.until(
                 ExpectedConditions.presenceOfElementLocated(status)
         ).isSelected();
     }
 
     public void clickSave() {
-        WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(10));
-
         // Wait for form loader to disappear
         waitForFormLoader();
 

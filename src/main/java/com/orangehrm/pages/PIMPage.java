@@ -11,7 +11,7 @@ import java.time.Duration;
 
 public class PIMPage {
 
-    private final WebDriver driver;
+    private final WebDriverWait wait;
 
     // Locators
     private final By employeeListMenu = By.xpath(
@@ -28,13 +28,11 @@ public class PIMPage {
 
     // Constructor
     public PIMPage(WebDriver driver) {
-        this.driver = driver;
+        this.wait = new WebDriverWait(driver, Duration.ofSeconds(10));
     }
 
     // PIM page validation
     public boolean isPIMPageDisplayed() {
-        WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(10));
-
         try {
             return wait.until(
                     ExpectedConditions.urlContains(pimEmployeeListUrl)
@@ -46,8 +44,6 @@ public class PIMPage {
 
     // Navigation methods
     public void clickEmployeeList() {
-        WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(10));
-
         wait.until(
                 ExpectedConditions.elementToBeClickable(employeeListMenu)
         ).click();
@@ -58,8 +54,6 @@ public class PIMPage {
     }
 
     public void clickAddEmployee() {
-        WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(10));
-
         wait.until(
                 ExpectedConditions.elementToBeClickable(addEmployeeMenu)
         ).click();

@@ -12,7 +12,7 @@ import java.time.Duration;
 
 public class EmployeeProfilePage {
 
-    private final WebDriver driver;
+    private final WebDriverWait wait;
 
     // Locators
     private final By successToast = By.xpath(
@@ -42,26 +42,17 @@ public class EmployeeProfilePage {
 
     // Constructor
     public EmployeeProfilePage(WebDriver driver) {
-        this.driver = driver;
+        this.wait = new WebDriverWait(driver, Duration.ofSeconds(10));
     }
 
     // Page verification
     public boolean isEmployeeProfilePageDisplayed() {
-        WebDriverWait wait = new WebDriverWait(
-                driver,
-                Duration.ofSeconds(10)
-        );
-
         return wait.until(
                 ExpectedConditions.urlContains(pimEmployeeProfileUrl)
         );
     }
 
     public void enterMiddleName(String middleName) {
-        WebDriverWait wait = new WebDriverWait(
-                driver, Duration.ofSeconds(10)
-        );
-
         wait.until(
                 ExpectedConditions.invisibilityOfElementLocated(formLoader)
         );
@@ -74,10 +65,6 @@ public class EmployeeProfilePage {
     }
 
     public String getMiddleName() {
-        WebDriverWait wait = new WebDriverWait(
-                driver, Duration.ofSeconds(10)
-        );
-
         wait.until(
                 ExpectedConditions.invisibilityOfElementLocated(formLoader)
         );
@@ -91,8 +78,6 @@ public class EmployeeProfilePage {
 
     // Success message verification
     public boolean isSuccessToastDisplayed() {
-        WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(10));
-
         return wait.until(
                 ExpectedConditions.visibilityOfElementLocated(successToast)
         ).isDisplayed();
@@ -100,20 +85,12 @@ public class EmployeeProfilePage {
 
     // Updated message verification
     public boolean isUpdatedToastDisplayed() {
-        WebDriverWait wait = new WebDriverWait(
-                driver, Duration.ofSeconds(10)
-        );
-
         return wait.until(
                 ExpectedConditions.visibilityOfElementLocated(updatedToast)
         ).isDisplayed();
     }
 
     public void clickSavePersonalDetails() {
-        WebDriverWait wait = new WebDriverWait(
-                driver, Duration.ofSeconds(10)
-        );
-
         wait.until(
                 ExpectedConditions.invisibilityOfElementLocated(formLoader)
         );
@@ -125,8 +102,6 @@ public class EmployeeProfilePage {
 
     // Get Employee ID from profile
     public String getEmployeeId() {
-        WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(10));
-
         return wait.until(d -> {
             String value = d.findElement(employeeIdField)
                     .getDomProperty("value");
@@ -137,10 +112,6 @@ public class EmployeeProfilePage {
 
     // Wait for expected Employee ID to load
     public void waitForEmployeeId(String expectedEmployeeId) {
-        WebDriverWait wait = new WebDriverWait(
-                driver, Duration.ofSeconds(10)
-        );
-
         wait.until(
                 ExpectedConditions.attributeToBe(
                         employeeIdField,
@@ -152,10 +123,6 @@ public class EmployeeProfilePage {
 
     // Verify Middle Name matches expected value
     public boolean isMiddleNameEqualTo(String expectedValue) {
-        WebDriverWait wait = new WebDriverWait(
-                driver, Duration.ofSeconds(10)
-        );
-
         try {
             return wait.until(
                     ExpectedConditions.attributeToBe(
