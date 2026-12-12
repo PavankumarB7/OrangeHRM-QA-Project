@@ -2,6 +2,7 @@ package com.orangehrm.tests.pim;
 
 import com.orangehrm.base.BaseTest;
 import com.orangehrm.pages.*;
+import com.orangehrm.data.TestDataFactory;
 import org.testng.Assert;
 import org.testng.annotations.BeforeMethod;
 import org.testng.annotations.Test;
@@ -38,16 +39,6 @@ public class PIMTests extends BaseTest {
         );
     }
 
-    private String generateUniqueUsername() {
-        int digits = (int) (Math.random() * 3) + 4;
-        int min = (int) Math.pow(10, digits - 1);
-        int max = (int) Math.pow(10, digits) - 1;
-
-        int number = (int) (Math.random() * (max - min + 1)) + min;
-
-        return "essuser" + number;
-    }
-
     // Reusable employee creation method
     private String createEmployeeForTest(String firstName, String lastName) {
 
@@ -57,7 +48,7 @@ public class PIMTests extends BaseTest {
         addEmployeePage.enterLastName(lastName);
 
         // Random ID avoids clashes with existing employees
-        String employeeId = generateEmployeeId();
+        String employeeId = TestDataFactory.generateEmployeeId();
         addEmployeePage.enterEmployeeId(employeeId);
 
         addEmployeePage.clickSave();
@@ -66,6 +57,13 @@ public class PIMTests extends BaseTest {
                 employeeProfilePage.isSuccessToastDisplayed(),
                 "Employee creation success toast was not displayed"
         );
+
+        // Wait for the redirect to the profile page before moving on
+        Assert.assertTrue(
+                employeeProfilePage.isEmployeeProfilePageDisplayed(),
+                "Employee profile page was not displayed after saving"
+        );
+
         return employeeId;
     }
 
@@ -89,7 +87,7 @@ public class PIMTests extends BaseTest {
     @Test(description = "TC-PIM-008 - Create employee with login details and verify ESS login")
     public void createEmployeeWithLoginDetailsAndVerifyESSLogin() {
 
-        String username = generateUniqueUsername();
+        String username = "essuser" + TestDataFactory.generateUniqueNumber();
         String password = "Test@12345";
 
         pimPage.clickAddEmployee();
@@ -97,7 +95,7 @@ public class PIMTests extends BaseTest {
         addEmployeePage.enterFirstName("David");
         addEmployeePage.enterLastName("Miller");
 
-        addEmployeePage.enterEmployeeId(generateEmployeeId());
+        addEmployeePage.enterEmployeeId(TestDataFactory.generateEmployeeId());
 
         addEmployeePage.enableCreateLoginDetails();
 
@@ -227,19 +225,5 @@ public class PIMTests extends BaseTest {
                 employeeListPage.isNoRecordsFoundDisplayed(),
                 "No Records Found message was not displayed after deletion"
         );
-    }
-
-    // Generates an Employee ID with EMP prefix and 5–7 random digits
-    private String generateEmployeeId() {
-
-        int digits = (int) (Math.random() * 3) + 5;
-
-        StringBuilder number = new StringBuilder();
-
-        for (int i = 0; i < digits; i++) {
-            number.append((int) (Math.random() * 10));
-        }
-
-        return "EMP" + number;
     }
 }
