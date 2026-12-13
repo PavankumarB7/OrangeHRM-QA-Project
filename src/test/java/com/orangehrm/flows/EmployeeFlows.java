@@ -42,4 +42,29 @@ public class EmployeeFlows {
 
         return firstName + " " + lastName;
     }
+
+    // Create Login Details gives the new account the ESS role by default
+    public String createEmployeeWithLogin(String firstName, String lastName, String password) {
+        String username = "essuser" + TestDataFactory.generateUniqueNumber();
+
+        dashboardPage.clickPIMMenu();
+        pimPage.clickAddEmployee();
+
+        addEmployeePage.enterFirstName(firstName);
+        addEmployeePage.enterLastName(lastName);
+
+        // Auto-generated IDs can already exist on the shared demo site
+        addEmployeePage.enterEmployeeId(TestDataFactory.generateEmployeeId());
+
+        addEmployeePage.enableCreateLoginDetails();
+        addEmployeePage.enterLoginDetails(username, password);
+        addEmployeePage.clickSave();
+
+        // Leaving before the profile page loads can cancel the save
+        if (!employeeProfilePage.isEmployeeProfilePageDisplayed()) {
+            throw new IllegalStateException("Employee was not saved: " + username);
+        }
+
+        return username;
+    }
 }

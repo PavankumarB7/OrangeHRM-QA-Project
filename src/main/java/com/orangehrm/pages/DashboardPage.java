@@ -33,6 +33,8 @@ public class DashboardPage {
             "//a[contains(@href, '/admin/viewAdminModule')]"
     );
 
+    private final By myInfoMenu = By.xpath("//a[contains(@href,'viewMyDetails')]");
+
     // Constructor
     public DashboardPage(WebDriver driver) {
         this.driver = driver;
@@ -70,6 +72,10 @@ public class DashboardPage {
         wait.until(
                 ExpectedConditions.elementToBeClickable(adminMenu)
         ).click();
+    }
+
+    public void clickMyInfoMenu() {
+        wait.until(ExpectedConditions.elementToBeClickable(myInfoMenu)).click();
     }
 
     // findElements returns an empty list instead of throwing, so a missing menu returns false immediately

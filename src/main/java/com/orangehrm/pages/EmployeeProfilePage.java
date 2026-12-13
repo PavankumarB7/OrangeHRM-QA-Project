@@ -12,6 +12,7 @@ import java.time.Duration;
 
 public class EmployeeProfilePage {
 
+    private final WebDriver driver;
     private final WebDriverWait wait;
 
     // Locators
@@ -23,6 +24,8 @@ public class EmployeeProfilePage {
             "//div[contains(@class,'oxd-input-group')]" +
                     "[.//label[normalize-space()='Employee Id']]//input"
     );
+
+    private final By firstNameField = By.name("firstName");
 
     private final By middleNameField = By.name("middleName");
 
@@ -42,6 +45,7 @@ public class EmployeeProfilePage {
 
     // Constructor
     public EmployeeProfilePage(WebDriver driver) {
+        this.driver = driver;
         this.wait = new WebDriverWait(driver, Duration.ofSeconds(10));
     }
 
@@ -134,6 +138,18 @@ public class EmployeeProfilePage {
         } catch (TimeoutException e) {
             return false;
         }
+    }
+
+    public boolean isProfileDisplayed() {
+        return wait.until(ExpectedConditions.visibilityOfElementLocated(firstNameField))
+                .isDisplayed();
+    }
+
+    public String getEmpNumber() {
+        wait.until(ExpectedConditions.urlContains("/empNumber/"));
+
+        String url = driver.getCurrentUrl();
+        return url.substring(url.lastIndexOf('/') + 1);
     }
 
 }
