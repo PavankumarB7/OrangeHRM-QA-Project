@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
+<suite name="OrangeHRM Automation Suite">
+    <test name="All Tests">
+        <classes>
+            <class name="com.orangehrm.tests.login.LoginTests"/>
+            <class name="com.orangehrm.tests.admin.AdminTests"/>
+            <class name="com.orangehrm.tests.pim.PIMTests"/>
+            <class name="com.orangehrm.tests.ess.ESSTests"/>
+            <class name="com.orangehrm.tests.supervisor.SupervisorTests"/>
+        </classes>
+    </test>
+</suite>

@@ -16,7 +16,7 @@ import java.time.Duration;
 
 public class LoginTests extends BaseTest {
 
-    @Test(description = "TC-LOGIN-002 - Verify login with valid credentials")
+    @Test(groups = "smoke", description = "TC-LOGIN-002 - Verify login with valid credentials")
     public void verifyLoginWithValidCredentials() {
 
         // Create Page Objects

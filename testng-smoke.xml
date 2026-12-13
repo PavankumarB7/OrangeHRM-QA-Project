@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
+<suite name="OrangeHRM Smoke Suite">
+    <test name="Smoke Tests">
+        <groups>
+            <run>
+                <include name="smoke"/>
+            </run>
+        </groups>
+        <classes>
+            <class name="com.orangehrm.tests.login.LoginTests"/>
+            <class name="com.orangehrm.tests.pim.PIMTests"/>
+            <class name="com.orangehrm.tests.admin.AdminTests"/>
+        </classes>
+    </test>
+</suite>

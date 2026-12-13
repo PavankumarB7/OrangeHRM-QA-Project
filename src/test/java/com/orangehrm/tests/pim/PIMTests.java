@@ -16,7 +16,7 @@ public class PIMTests extends BaseTest {
     private EmployeeListPage employeeListPage;
     private DashboardPage dashboardPage;
 
-    @BeforeMethod
+    @BeforeMethod(alwaysRun = true)
     public void setUpPIM() {
 
         loginPage = new LoginPage(driver);
@@ -67,7 +67,7 @@ public class PIMTests extends BaseTest {
         return employeeId;
     }
 
-    @Test(description = "TC-PIM-001 - Create employee with valid details")
+    @Test(groups = "smoke",description = "TC-PIM-001 - Create employee with valid details")
     public void createEmployeeWithValidDetails() {
 
         String employeeId = createEmployeeForTest("Victor", "Doom");

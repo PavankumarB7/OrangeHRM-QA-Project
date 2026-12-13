@@ -20,7 +20,7 @@ public class AdminTests extends BaseTest {
     private EmployeeFlows employeeFlows;
     private UserFlows userFlows;
 
-    @BeforeMethod
+    @BeforeMethod(alwaysRun = true)
     public void setUpAdmin() {
 
         loginPage = new LoginPage(driver);
@@ -43,6 +43,7 @@ public class AdminTests extends BaseTest {
     }
 
     @Test(
+            groups = "smoke",
             dataProvider = "userRoles",
             description = "TC-ADMIN-001/002 - Create Admin and ESS users for an employee without login details"
     )
