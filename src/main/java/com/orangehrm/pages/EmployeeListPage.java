@@ -3,10 +3,7 @@ package com.orangehrm.pages;
 import java.time.Duration;
 
 import com.orangehrm.config.ConfigReader;
-import org.openqa.selenium.By;
-import org.openqa.selenium.TimeoutException;
-import org.openqa.selenium.WebDriver;
-import org.openqa.selenium.WebElement;
+import org.openqa.selenium.*;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
 
@@ -67,6 +64,9 @@ public class EmployeeListPage {
     // No Records Found message locator
     private final By noRecordsFoundMessage =
             By.xpath("//div[contains(@class,'orangehrm-horizontal-padding')]//span[normalize-space()='No Records Found']");
+
+    private final By employeeNameSearchField =
+            By.xpath("//label[normalize-space()='Employee Name']/../following-sibling::div//input");
 
     // Configuration
     private final String pimEmployeeListUrl =
@@ -175,5 +175,16 @@ public class EmployeeListPage {
         } catch (TimeoutException e) {
             return false;
         }
+    }
+
+    public void searchByEmployeeName(String employeeName) {
+        WebElement field = wait.until(
+                ExpectedConditions.elementToBeClickable(employeeNameSearchField)
+        );
+
+        field.sendKeys(Keys.chord(Keys.CONTROL, "a"), Keys.BACK_SPACE);
+        field.sendKeys(employeeName);
+
+        clickSearch();
     }
 }

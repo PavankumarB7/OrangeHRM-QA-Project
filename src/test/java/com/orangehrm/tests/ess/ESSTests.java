@@ -98,7 +98,7 @@ public class ESSTests extends BaseTest {
 
         Assert.assertTrue(
                 loginPage.waitForLoginPage(),
-                "Login page was bot displayed after logout"
+                "Login page was not displayed after logout"
         );
 
         loginPage.login(username, PASSWORD);
