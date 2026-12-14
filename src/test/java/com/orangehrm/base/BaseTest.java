@@ -10,6 +10,7 @@ import org.openqa.selenium.chrome.ChromeDriver;
 import org.openqa.selenium.TimeoutException;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
+import org.testng.ITestResult;
 import org.testng.annotations.BeforeMethod;
 import org.testng.annotations.AfterMethod;
 
@@ -46,7 +47,7 @@ public class BaseTest {
             try {
                 waitForLoginForm();
             } catch (TimeoutException secondAttempt) {
-                captureScreenshot();
+                captureScreenshot("setup-failure");
                 throw secondAttempt;
             }
         }
@@ -59,15 +60,20 @@ public class BaseTest {
     }
 
     @AfterMethod(alwaysRun = true)
-    public void tearDown() {
+    public void tearDown(ITestResult result) {
 
         if (driver != null) {
+            if (result.getStatus() == ITestResult.FAILURE
+                    || result.getStatus() == ITestResult.SKIP) {
+                captureScreenshot(result.getName());
+            }
+
             driver.quit();
         }
     }
 
-    // Captures screenshot when setup fails
-    private void captureScreenshot() {
+    // Captures screenshot and page source on failure
+    private void captureScreenshot(String name) {
 
         try {
             // Ensure screenshots directory exists
@@ -88,7 +94,7 @@ public class BaseTest {
                     .getScreenshotAs(OutputType.FILE);
 
             Path screenshotPath = Paths.get(
-                    "screenshots", "setup-failure-" + timestamp + ".png"
+                    "screenshots", name + "-" + timestamp + ".png"
             );
 
             Files.copy(
@@ -101,7 +107,7 @@ public class BaseTest {
 
             // Capture page source
             Path pageSourcePath = Paths.get(
-                    "screenshots", "setup-failure-" + timestamp + ".html"
+                    "screenshots", name + "-" + timestamp + ".html"
             );
 
             String pageSource = driver.getPageSource();
