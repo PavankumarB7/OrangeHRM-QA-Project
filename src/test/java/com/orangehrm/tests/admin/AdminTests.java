@@ -1,10 +1,13 @@
 package com.orangehrm.tests.admin;
-import com.orangehrm.data.TestDataFactory;
 
 import com.orangehrm.base.BaseTest;
+import com.orangehrm.data.TestDataFactory;
 import com.orangehrm.flows.EmployeeFlows;
 import com.orangehrm.flows.UserFlows;
-import com.orangehrm.pages.*;
+import com.orangehrm.pages.AddUserPage;
+import com.orangehrm.pages.AdminPage;
+import com.orangehrm.pages.DashboardPage;
+import com.orangehrm.pages.LoginPage;
 import org.testng.Assert;
 import org.testng.annotations.BeforeMethod;
 import org.testng.annotations.DataProvider;

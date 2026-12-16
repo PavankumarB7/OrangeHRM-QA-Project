@@ -1,11 +1,11 @@
 package com.orangehrm.pages;
 
-import java.time.Duration;
-
 import com.orangehrm.config.ConfigReader;
 import org.openqa.selenium.*;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
+
+import java.time.Duration;
 
 public class EmployeeListPage {
 

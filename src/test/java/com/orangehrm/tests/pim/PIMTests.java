@@ -1,8 +1,8 @@
 package com.orangehrm.tests.pim;
 
 import com.orangehrm.base.BaseTest;
-import com.orangehrm.pages.*;
 import com.orangehrm.data.TestDataFactory;
+import com.orangehrm.pages.*;
 import org.testng.Assert;
 import org.testng.annotations.BeforeMethod;
 import org.testng.annotations.Test;

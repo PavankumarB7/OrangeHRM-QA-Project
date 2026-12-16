@@ -4,17 +4,10 @@ import com.orangehrm.base.BaseTest;
 import com.orangehrm.config.ConfigReader;
 import com.orangehrm.data.TestDataFactory;
 import com.orangehrm.flows.EmployeeFlows;
-import com.orangehrm.pages.AccessDeniedPage;
-import com.orangehrm.pages.DashboardPage;
-import com.orangehrm.pages.EmployeeListPage;
-import com.orangehrm.pages.EmployeeProfilePage;
-import com.orangehrm.pages.LoginPage;
-import com.orangehrm.pages.PIMPage;
-import com.orangehrm.pages.ReportToPage;
+import com.orangehrm.pages.*;
 import org.testng.Assert;
 import org.testng.annotations.BeforeMethod;
 import org.testng.annotations.DataProvider;
-
 import org.testng.annotations.Test;
 
 public class SupervisorTests extends BaseTest {

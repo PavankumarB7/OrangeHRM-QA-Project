@@ -3,14 +3,13 @@ package com.orangehrm.tests.login;
 import com.orangehrm.base.BaseTest;
 import com.orangehrm.config.ConfigReader;
 import com.orangehrm.pages.AdminPage;
-import com.orangehrm.pages.LoginPage;
 import com.orangehrm.pages.DashboardPage;
-import org.openqa.selenium.support.ui.WebDriverWait;
+import com.orangehrm.pages.LoginPage;
 import org.openqa.selenium.support.ui.ExpectedConditions;
+import org.openqa.selenium.support.ui.WebDriverWait;
 import org.testng.Assert;
-import org.testng.annotations.Test;
 import org.testng.annotations.DataProvider;
-
+import org.testng.annotations.Test;
 
 import java.time.Duration;
 
